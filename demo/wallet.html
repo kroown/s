@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exodus</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #101218; color: #e8edf5; overflow: hidden;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .titlebar {
+    height: 34px; display: flex; align-items: center; gap: 8px;
+    padding: 0 12px; background: #0b0d12; color: #5d6779; font-size: 12px;
+    border-bottom: 1px solid #191d26;
+  }
+  .titlebar .logo { width: 14px; height: 14px; border-radius: 4px;
+    background: linear-gradient(135deg, #6b7cff, #8f5cff); }
+  .bar {
+    height: 56px; display: flex; align-items: center; gap: 18px;
+    padding: 0 18px; border-bottom: 1px solid #191d26; background: #12151c;
+  }
+  .total { font-size: 19px; font-weight: 600; letter-spacing: .2px; }
+  .total .ccy { color: #8b95a7; font-weight: 500; }
+  .spacer { flex: 1; }
+  .pill { width: 34px; height: 34px; border-radius: 9px; background: #1a1f29;
+    border: 1px solid #232936; display: grid; place-items: center;
+    color: #9aa5b7; font-size: 13px; }
+  .tabs { display: flex; height: 62px; border-bottom: 1px solid #191d26; background: #12151c; }
+  .tab {
+    flex: 1; padding: 12px 16px; border-right: 1px solid #191d26;
+    display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  }
+  .tab .sym { font-size: 12.5px; color: #cfd6e2; font-weight: 600; }
+  .tab .amt { font-size: 11px; color: #6c7688; }
+  .tab.active { box-shadow: inset 0 -2px 0 #23d5a0; }
+  .tab.active .sym { color: #23d5a0; }
+  .main { position: relative; height: calc(100% - 152px); }
+  .center {
+    position: absolute; left: 0; right: 0; top: 78px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .coin {
+    width: 62px; height: 62px; border-radius: 18px; display: grid; place-items: center;
+    background: linear-gradient(150deg, #9945ff, #14f195); color: #06110c;
+    font-size: 26px; font-weight: 700;
+  }
+  .bal { margin-top: 26px; font-size: 56px; font-weight: 300; letter-spacing: -1px; }
+  .bal .sym { font-size: 27px; color: #7fe3c2; margin-left: 6px; font-weight: 400; }
+  .fiat { margin-top: 4px; font-size: 21px; color: #b9c2d0; }
+  .actions { display: flex; gap: 12px; margin-top: 34px; }
+  .btn {
+    min-width: 232px; height: 50px; border-radius: 25px; display: grid;
+    place-items: center; border: 1px solid #23d5a0; color: #e8edf5; font-size: 14px;
+  }
+  .badge {
+    position: absolute; right: 18px; top: 20px; font-size: 11.5px; color: #8b95a7;
+    border: 1px solid #232936; border-radius: 999px; padding: 6px 12px;
+  }
+  .banner {
+    position: absolute; left: 22px; right: 22px; bottom: 16px; height: 58px;
+    border-radius: 10px; background: #161a22; border: 1px solid #1e2430;
+    display: flex; align-items: center; gap: 12px; padding: 0 16px;
+    font-size: 12.5px; color: #9aa5b7;
+  }
+  .banner .k { margin-left: auto; font-size: 11px; letter-spacing: .08em;
+    color: #cfd6e2; border: 1px solid #2b3140; border-radius: 999px; padding: 7px 15px; }
+</style>
+</head>
+<body>
+  <div class="titlebar"><span class="logo"></span><span>EXODUS 26.11.20</span></div>
+
+  <div class="bar">
+    <div class="total" id="total">$0.00</div>
+    <div class="spacer"></div>
+    <div class="pill">+</div>
+    <div class="pill">&#8680;</div>
+    <div class="pill">&#8646;</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab"><span class="sym">BNB</span><span class="amt">0 BNB</span></div>
+    <div class="tab"><span class="sym">USDC</span><span class="amt">0 USDC</span></div>
+    <div class="tab active"><span class="sym">Solana</span><span class="amt">0 SOL</span></div>
+    <div class="tab"><span class="sym">Tron</span><span class="amt">0 TRX</span></div>
+    <div class="tab"><span class="sym">Dogecoin</span><span class="amt">0 DOGE</span></div>
+    <div class="tab"><span class="sym">Cardano</span><span class="amt">0 ADA</span></div>
+  </div>
+
+  <div class="main">
+    <div class="badge">Low Balance</div>
+    <div class="center">
+      <div class="coin">S</div>
+      <div class="bal"><span id="amount">0</span><span class="sym">SOL</span></div>
+      <div class="fiat" id="fiat">$0.00</div>
+      <div class="actions">
+        <div class="btn">Send</div>
+        <div class="btn">Receive</div>
+      </div>
+    </div>
+    <div class="banner">
+      <span>Your SOL balance is low. Swap for or buy SOL on the Solana network to transact.</span>
+      <span class="k">LEARN MORE</span>
+    </div>
+  </div>
+
+<script>
+  // pretend price feed, so the numbers keep moving like the real app
+  var price = 178.42;
+  setInterval(function () {
+    price += (Math.random() - 0.5) * 0.6;
+    document.getElementById('fiat').textContent = "$0.00";
+    document.getElementById('total').textContent = "$0.00";
+  }, 2500);
+</script>
+</body>
+</html>
